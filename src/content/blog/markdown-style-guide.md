@@ -1,214 +1,82 @@
 ---
-title: 'Markdown Style Guide'
-description: 'Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.'
-pubDate: 'Jun 19 2024'
+title: 'D2 Architecture Reference'
+description: 'A technical reference for the D2 agent architecture — Workers, Durable Objects, Service Bindings, and the data flow between modules.'
+pubDate: 'Feb 01 2026'
 heroImage: '../../assets/blog-placeholder-1.jpg'
 ---
 
-Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.
+This post serves as a technical reference for D2's architecture. It covers the key components, how they connect, and the data flow between modules.
 
-## Headings
+## System Components
 
-The following HTML `<h1>`—`<h6>` elements represent six levels of section headings. `<h1>` is the highest section level while `<h6>` is the lowest.
+| Component | Runtime | Purpose |
+| --------- | ------- | ------- |
+| Router Worker | Workers | Request routing and Service Binding orchestration |
+| Ingest Worker | Workers | Community signal crawling and ingestion |
+| Analysis Worker | Workers + AI | Sentiment analysis and trend detection |
+| Content Engine | Workers + AI | Content generation and drafting |
+| Feedback Pipeline | Workers + DO | Feedback aggregation and reporting |
+| Dashboard | Workers + Static Assets | Real-time monitoring interface |
 
-# H1
+## Service Binding Topology
 
-## H2
+D2 uses Service Bindings for zero-latency communication between Workers:
 
-### H3
-
-#### H4
-
-##### H5
-
-###### H6
-
-## Paragraph
-
-Xerum, quo qui aut unt expliquam qui dolut labo. Aque venitatiusda cum, voluptionse latur sitiae dolessi aut parist aut dollo enim qui voluptate ma dolestendit peritin re plis aut quas inctum laceat est volestemque commosa as cus endigna tectur, offic to cor sequas etum rerum idem sintibus eiur? Quianimin porecus evelectur, cum que nis nust voloribus ratem aut omnimi, sitatur? Quiatem. Nam, omnis sum am facea corem alique molestrunt et eos evelece arcillit ut aut eos eos nus, sin conecerem erum fuga. Ri oditatquam, ad quibus unda veliamenimin cusam et facea ipsamus es exerum sitate dolores editium rerore eost, temped molorro ratiae volorro te reribus dolorer sperchicium faceata tiustia prat.
-
-Itatur? Quiatae cullecum rem ent aut odis in re eossequodi nonsequ idebis ne sapicia is sinveli squiatum, core et que aut hariosam ex eat.
-
-## Images
-
-### Syntax
-
-```markdown
-![Alt text](./full/or/relative/path/of/image)
+```
+Router Worker
+  ├── Ingest Worker
+  │     └── Analysis Worker
+  │           ├── Content Engine
+  │           └── Feedback Pipeline
+  └── Dashboard (Static Assets)
 ```
 
-### Output
+## Data Flow
 
-![blog placeholder](../../assets/blog-placeholder-about.jpg)
+1. External signals enter through the **Ingest Worker**
+2. Parsed signals are classified by the **Analysis Worker**
+3. Content signals route to the **Content Engine** for drafting
+4. Feedback signals route to the **Feedback Pipeline** for aggregation
+5. All modules report metrics to the **Dashboard** via WebSocket
 
-## Blockquotes
+## Configuration
 
-The blockquote element represents content that is quoted from another source, optionally with a citation which must be within a `footer` or `cite` element, and optionally with in-line changes such as annotations and abbreviations.
+D2's router uses environment variables for route configuration:
 
-### Blockquote without attribution
-
-#### Syntax
-
-```markdown
-> Tiam, ad mint andaepu dandae nostion secatur sequo quae.  
-> **Note** that you can use _Markdown syntax_ within a blockquote.
+```json
+{
+  "routes": [
+    { "path": "/", "worker": "website" },
+    { "path": "/blog", "worker": "blog" },
+    { "path": "/docs", "worker": "docs" },
+    { "path": "/dashboard", "worker": "dashboard" }
+  ]
+}
 ```
 
-#### Output
+## Durable Object Classes
 
-> Tiam, ad mint andaepu dandae nostion secatur sequo quae.  
-> **Note** that you can use _Markdown syntax_ within a blockquote.
+- **CommunityTracker** — Rolling window of processed signals with deduplication
+- **FeedbackAggregator** — Groups related signals across platforms
+- **ContentPlanner** — Manages content queue, publication history, and scheduling
+- **SessionManager** — Handles WebSocket connections for the real-time dashboard
 
-### Blockquote with attribution
+## Workers AI Models
 
-#### Syntax
+D2 uses several Workers AI models for different tasks:
 
-```markdown
-> Don't communicate by sharing memory, share memory by communicating.<br>
-> — <cite>Rob Pike[^1]</cite>
+- **Text classification** — Signal routing and sentiment analysis
+- **Text generation** — Content drafting and response generation
+- **Embeddings** — Semantic similarity for deduplication and trend clustering
+
+## Deployment
+
+Each module deploys independently. The router Worker's Service Bindings automatically pick up the latest version of each module without requiring a router redeployment.
+
+```bash
+# Deploy a single module
+cd modules/content-engine
+npx wrangler deploy
+
+# The router automatically routes to the updated worker
 ```
-
-#### Output
-
-> Don't communicate by sharing memory, share memory by communicating.<br>
-> — <cite>Rob Pike[^1]</cite>
-
-[^1]: The above quote is excerpted from Rob Pike's [talk](https://www.youtube.com/watch?v=PAAkCSZUG1c) during Gopherfest, November 18, 2015.
-
-## Tables
-
-### Syntax
-
-```markdown
-| Italics   | Bold     | Code   |
-| --------- | -------- | ------ |
-| _italics_ | **bold** | `code` |
-```
-
-### Output
-
-| Italics   | Bold     | Code   |
-| --------- | -------- | ------ |
-| _italics_ | **bold** | `code` |
-
-## Code Blocks
-
-### Syntax
-
-we can use 3 backticks ``` in new line and write snippet and close with 3 backticks on new line and to highlight language specific syntax, write one word of language name after first 3 backticks, for eg. html, javascript, css, markdown, typescript, txt, bash
-
-````markdown
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Example HTML5 Document</title>
-  </head>
-  <body>
-    <p>Test</p>
-  </body>
-</html>
-```
-````
-
-### Output
-
-```html
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Example HTML5 Document</title>
-  </head>
-  <body>
-    <p>Test</p>
-  </body>
-</html>
-```
-
-## List Types
-
-### Ordered List
-
-#### Syntax
-
-```markdown
-1. First item
-2. Second item
-3. Third item
-```
-
-#### Output
-
-1. First item
-2. Second item
-3. Third item
-
-### Unordered List
-
-#### Syntax
-
-```markdown
-- List item
-- Another item
-- And another item
-```
-
-#### Output
-
-- List item
-- Another item
-- And another item
-
-### Nested list
-
-#### Syntax
-
-```markdown
-- Fruit
-  - Apple
-  - Orange
-  - Banana
-- Dairy
-  - Milk
-  - Cheese
-```
-
-#### Output
-
-- Fruit
-  - Apple
-  - Orange
-  - Banana
-- Dairy
-  - Milk
-  - Cheese
-
-## Other Elements — abbr, sub, sup, kbd, mark
-
-### Syntax
-
-```markdown
-<abbr title="Graphics Interchange Format">GIF</abbr> is a bitmap image format.
-
-H<sub>2</sub>O
-
-X<sup>n</sup> + Y<sup>n</sup> = Z<sup>n</sup>
-
-Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd> to end the session.
-
-Most <mark>salamanders</mark> are nocturnal, and hunt for insects, worms, and other small creatures.
-```
-
-### Output
-
-<abbr title="Graphics Interchange Format">GIF</abbr> is a bitmap image format.
-
-H<sub>2</sub>O
-
-X<sup>n</sup> + Y<sup>n</sup> = Z<sup>n</sup>
-
-Press <kbd>CTRL</kbd> + <kbd>ALT</kbd> + <kbd>Delete</kbd> to end the session.
-
-Most <mark>salamanders</mark> are nocturnal, and hunt for insects, worms, and other small creatures.

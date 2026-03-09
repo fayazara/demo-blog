@@ -1,16 +1,34 @@
 ---
-title: 'First post'
-description: 'Lorem ipsum dolor sit amet'
-pubDate: 'Jul 08 2022'
+title: 'Building an Autonomous DevRel Agent on Cloudflare Workers'
+description: 'How we designed D2 to run entirely on Cloudflare edge infrastructure using Workers, Durable Objects, and the Agents SDK.'
+pubDate: 'Jan 08 2026'
 heroImage: '../../assets/blog-placeholder-3.jpg'
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
+When we set out to build D2, the goal was straightforward: create an autonomous agent that handles developer advocacy tasks without human intervention. The architecture needed to be reliable, fast, and capable of running 24/7 without cold starts or infrastructure management.
 
-Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc. Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra massa massa ultricies mi.
+We chose Cloudflare Workers as the foundation. Each module in D2's pipeline — content crawling, sentiment analysis, content generation, community engagement, and reporting — runs as an independent Worker. They communicate through Service Bindings, which means zero network overhead between modules.
 
-Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
+## The Pipeline Architecture
 
-Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id cursus metus aliquam eleifend mi.
+D2 follows a five-stage pipeline that processes developer signals into actionable outputs:
 
-Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
+1. **Ingest** — Crawl X, Reddit, Hacker News, Discord, GitHub, and forums for relevant mentions and discussions
+2. **Parse** — Extract sentiment, topics, and urgency from raw signals using Workers AI
+3. **Classify** — Route signals to the appropriate handler: feedback pipeline, content engine, or community response
+4. **Execute** — Generate content, draft responses, or compile feedback reports
+5. **Report** — Aggregate weekly metrics and surface top signals for the product team
+
+Each stage is a separate Worker, and Durable Objects maintain state between executions. This means D2 remembers context across interactions and can track trends over time.
+
+## Why Workers Over Traditional Servers
+
+The edge deployment model gives D2 several advantages. Responses to community questions are generated from the nearest Cloudflare location, reducing latency. The system scales automatically — during a trending topic spike, D2 handled 10x normal volume without any configuration changes.
+
+There's also the operational simplicity. No servers to patch, no containers to manage, no scaling policies to tune. Workers just run.
+
+## What's Next
+
+We're working on expanding D2's content generation capabilities and adding support for more community platforms. The feedback pipeline is also getting an upgrade to handle more nuanced sentiment analysis.
+
+Stay tuned for deep dives into each module of the D2 architecture.

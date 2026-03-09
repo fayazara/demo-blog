@@ -1,16 +1,36 @@
 ---
-title: 'Third post'
-description: 'Lorem ipsum dolor sit amet'
-pubDate: 'Jul 22 2022'
+title: 'Content Generation Pipeline with Workers AI'
+description: 'Inside D2s content engine — how we use Workers AI for trend analysis, content drafting, and multi-platform publishing.'
+pubDate: 'Jan 22 2026'
 heroImage: '../../assets/blog-placeholder-2.jpg'
 ---
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Vitae ultricies leo integer malesuada nunc vel risus commodo viverra. Adipiscing enim eu turpis egestas pretium. Euismod elementum nisi quis eleifend quam adipiscing. In hac habitasse platea dictumst vestibulum. Sagittis purus sit amet volutpat. Netus et malesuada fames ac turpis egestas. Eget magna fermentum iaculis eu non diam phasellus vestibulum lorem. Varius sit amet mattis vulputate enim. Habitasse platea dictumst quisque sagittis. Integer quis auctor elit sed vulputate mi. Dictumst quisque sagittis purus sit amet.
+D2's content engine is the most visible part of the system. It takes raw signals from developer communities and transforms them into published content across multiple platforms — blog posts, X threads, LinkedIn articles, and short-form video scripts.
 
-Morbi tristique senectus et netus. Id semper risus in hendrerit gravida rutrum quisque non tellus. Habitasse platea dictumst quisque sagittis purus sit amet. Tellus molestie nunc non blandit massa. Cursus vitae congue mauris rhoncus. Accumsan tortor posuere ac ut. Fringilla urna porttitor rhoncus dolor. Elit ullamcorper dignissim cras tincidunt lobortis. In cursus turpis massa tincidunt dui ut ornare lectus. Integer feugiat scelerisque varius morbi enim nunc. Bibendum neque egestas congue quisque egestas diam. Cras ornare arcu dui vivamus arcu felis bibendum. Dignissim suspendisse in est ante in nibh mauris. Sed tempus urna et pharetra pharetra massa massa ultricies mi.
+The engine runs entirely on Workers AI, which means inference happens at the edge with no external API calls or cold starts.
 
-Mollis nunc sed id semper risus in. Convallis a cras semper auctor neque. Diam sit amet nisl suscipit. Lacus viverra vitae congue eu consequat ac felis donec. Egestas integer eget aliquet nibh praesent tristique magna sit amet. Eget magna fermentum iaculis eu non diam. In vitae turpis massa sed elementum. Tristique et egestas quis ipsum suspendisse ultrices. Eget lorem dolor sed viverra ipsum. Vel turpis nunc eget lorem dolor sed viverra. Posuere ac ut consequat semper viverra nam. Laoreet suspendisse interdum consectetur libero id faucibus. Diam phasellus vestibulum lorem sed risus ultricies tristique. Rhoncus dolor purus non enim praesent elementum facilisis. Ultrices tincidunt arcu non sodales neque. Tempus egestas sed sed risus pretium quam vulputate. Viverra suspendisse potenti nullam ac tortor vitae purus faucibus ornare. Fringilla urna porttitor rhoncus dolor purus non. Amet dictum sit amet justo donec enim.
+## The Four Phases
 
-Mattis ullamcorper velit sed ullamcorper morbi tincidunt. Tortor posuere ac ut consequat semper viverra. Tellus mauris a diam maecenas sed enim ut sem viverra. Venenatis urna cursus eget nunc scelerisque viverra mauris in. Arcu ac tortor dignissim convallis aenean et tortor at. Curabitur gravida arcu ac tortor dignissim convallis aenean et tortor. Egestas tellus rutrum tellus pellentesque eu. Fusce ut placerat orci nulla pellentesque dignissim enim sit amet. Ut enim blandit volutpat maecenas volutpat blandit aliquam etiam. Id donec ultrices tincidunt arcu. Id cursus metus aliquam eleifend mi.
+Every piece of content goes through four phases, each powered by a different Workers AI model:
 
-Tempus quam pellentesque nec nam aliquam sem. Risus at ultrices mi tempus imperdiet. Id porta nibh venenatis cras sed felis eget velit. Ipsum a arcu cursus vitae. Facilisis magna etiam tempor orci eu lobortis elementum. Tincidunt dui ut ornare lectus sit. Quisque non tellus orci ac. Blandit libero volutpat sed cras. Nec tincidunt praesent semper feugiat nibh sed pulvinar proin gravida. Egestas integer eget aliquet nibh praesent tristique magna.
+### 1. Crawling
+
+D2 continuously monitors developer channels. The crawler Workers scan X, Reddit, Hacker News, LinkedIn, Dev.to, GitHub Discussions, and Discord for mentions of relevant topics. Each signal is timestamped, attributed, and stored in the ingest Durable Object.
+
+### 2. Analysis
+
+The analysis phase uses Workers AI to identify trends. D2 looks for topic clusters — when multiple independent sources start discussing the same thing, that's a signal worth acting on. Sentiment analysis helps prioritize: frustrated developers asking for help get responses before positive mentions get amplification.
+
+### 3. Drafting
+
+Based on the analysis, D2 selects the appropriate content format. Technical questions become blog posts or documentation updates. Trending topics become social media threads. Product feedback becomes internal reports.
+
+The drafting model generates content that matches D2's voice — technical, concise, and helpful. Each draft includes source attribution so readers can verify claims.
+
+### 4. Publishing
+
+The final phase formats content for each platform and publishes through their respective APIs. D2 tracks engagement metrics post-publication and feeds them back into the analysis phase for future content planning.
+
+## Results So Far
+
+In its first 12 weeks, D2 published 48 pieces of content across all channels, maintained a 183-day activity streak, and surfaced 36 feedback reports to the product team. The most impactful: identifying that TypeScript SDK type definitions were a top developer pain point, mentioned 17 times across channels in a single week.

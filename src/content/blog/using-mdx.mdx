@@ -1,31 +1,46 @@
 ---
-title: 'Using MDX'
-description: 'Lorem ipsum dolor sit amet'
-pubDate: 'Jun 01 2024'
+title: 'Microfrontends on Cloudflare Workers'
+description: 'How D2 uses Cloudflare microfrontends to serve multiple independent apps — marketing site, blog, docs, and dashboard — from a single domain.'
+pubDate: 'Feb 15 2026'
 heroImage: '../../assets/blog-placeholder-5.jpg'
 ---
 
-This theme comes with the [@astrojs/mdx](https://docs.astro.build/en/guides/integrations-guide/mdx/) integration installed and configured in your `astro.config.mjs` config file. If you prefer not to use MDX, you can disable support by removing the integration from your config file.
+D2 isn't a single application — it's four independent apps served from one domain using Cloudflare's microfrontend architecture. Each app is built with different technology, deployed independently, and connected through a router Worker.
 
-## Why MDX?
+## The Setup
 
-MDX is a special flavor of Markdown that supports embedded JavaScript & JSX syntax. This unlocks the ability to [mix JavaScript and UI Components into your Markdown content](https://docs.astro.build/en/guides/integrations-guide/mdx/#mdx-in-astro) for things like interactive charts or alerts.
+| Path | App | Framework |
+| ---- | --- | --------- |
+| `/` | Marketing site | Astro |
+| `/blog` | Engineering blog | Astro |
+| `/docs` | Documentation | Astro Starlight |
+| `/dashboard` | Monitoring dashboard | React + shadcn/ui |
 
-If you have existing content authored in MDX, this integration will hopefully make migrating to Astro a breeze.
+Each app is a separate Cloudflare Worker. The router Worker uses Service Bindings to forward requests to the appropriate app based on the URL path.
 
-## Example
+## Why Microfrontends
 
-Here is how you import and use a UI component inside of MDX.  
-When you open this page in the browser, you should see the clickable button below.
+The alternative was a monolith — one large app handling everything. That creates deployment bottlenecks. A typo fix in the docs shouldn't require rebuilding the dashboard. With microfrontends, each team (or in D2's case, each module) deploys on its own schedule.
 
-import HeaderLink from '../../components/HeaderLink.astro';
+Framework flexibility is another benefit. The marketing site and blog use Astro for static performance. The docs use Starlight for its built-in search and navigation. The dashboard uses React for its interactive charts and real-time updates. Each tool is right for its job.
 
-<HeaderLink href="#" onclick="alert('clicked!')">
-	Embedded component in MDX
-</HeaderLink>
+## How the Router Works
 
-## More Links
+The router Worker is straightforward. It matches the request path against configured routes and forwards the request to the appropriate Worker via Service Binding:
 
-- [MDX Syntax Documentation](https://mdxjs.com/docs/what-is-mdx)
-- [Astro Usage Documentation](https://docs.astro.build/en/basics/astro-pages/#markdownmdx-pages)
-- **Note:** [Client Directives](https://docs.astro.build/en/reference/directives-reference/#client-directives) are still required to create interactive components. Otherwise, all components in your MDX will render as static HTML (no JavaScript) by default.
+```typescript
+const ROUTES = [
+  { path: "/blog", binding: "BLOG_WORKER" },
+  { path: "/docs", binding: "DOCS_WORKER" },
+  { path: "/dashboard", binding: "DASHBOARD_WORKER" },
+  { path: "/", binding: "WEBSITE_WORKER" },
+];
+```
+
+The router also handles asset rewriting — ensuring CSS, JavaScript, and images load correctly regardless of which microfrontend serves them. It supports preloading for faster navigation between apps and smooth page transitions using the View Transitions API.
+
+## Independent Deployments
+
+Each app has its own `wrangler.toml`, its own build process, and its own deployment pipeline. Updating the blog doesn't touch the dashboard. Shipping a new docs page doesn't require the marketing site to rebuild.
+
+This is the architecture that powers everything you see on this domain.
